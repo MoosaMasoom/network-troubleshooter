@@ -1,0 +1,157 @@
+network-troubleshooter — demo output
+Generated: 2026-12-23T00:36:37Z
+
+==================================================================
+1) Live run against example.com (authorised public test host)
+   Command: python3 -m netdiag example.com
+   Note: this sandbox blocks ICMP and direct TLS (traffic is proxied),
+   which the diagnosis correctly treats as inconclusive, not an outage.
+==================================================================
+Network diagnostics for example.com
+Generated: 2026-12-23T00:36:37+00:00
+============================================================
+[OK  ] DNS: example.com -> 198.18.82.6 (1.9 ms)
+[INFO] Ping: unavailable on this machine — ping is blocked on this system (ICMP not permitted). This says nothing about the target — rely on TCP/HTTP checks.
+[OK  ] TCP example.com:80 open (0.4 ms)
+[OK  ] TCP example.com:443 open (0.3 ms)
+[OK  ] HTTP 200 https://example.com/ (498.4 ms, 0 redirect(s))
+[FAIL] TLS: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1000)
+
+Diagnosis
+------------------------------------------------------------
+[INFO] Ping could not run on this machine
+       ping is blocked on this system (ICMP not permitted). This says nothing about the target — rely on TCP/HTTP checks.
+       - Do not treat this as an outage; rely on the TCP/HTTP results.
+[INFO] Certificate could not be read directly, but HTTPS works
+       Direct TLS connection failed ([SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1000)) while the HTTPS request succeeded. This usually means traffic is going through a proxy, so the direct check is inconclusive — not evidence of a certificate problem.
+       - Check the certificate in a browser or from a non-proxied network.
+       - Note the proxy in the ticket if certificate expiry matters.
+[OK  ] No problems found in the checks performed
+       DNS, connectivity, and service checks that ran all succeeded. If the user still sees a problem, it is likely application-level, account-specific, or intermittent.
+       - Ask the user to reproduce and note the exact time and error message.
+       - Attach this report to the ticket as evidence of network health.
+
+Overall: INFO (exit code 0)
+[exit code: 0]
+
+==================================================================
+2) Offline demo mode (built-in sample data, no network)
+   Command: python3 -m netdiag example.com --demo
+==================================================================
+Network diagnostics for example.com
+Generated: 2026-12-23T00:36:38+00:00
+============================================================
+[OK  ] DNS: example.com -> 93.184.216.34, 2606:2800:21f:cb07:6820:80da:af6b:8b2c (18.4 ms)
+[INFO] Ping: unavailable on this machine — ping is blocked on this system (ICMP not permitted). This says nothing about the target — rely on TCP/HTTP checks.
+[OK  ] TCP example.com:80 open (24.1 ms)
+[OK  ] TCP example.com:443 open (23.6 ms)
+[OK  ] HTTP 200 https://example.com/ (112.7 ms, 1 redirect(s))
+       redirect 301: http://example.com/
+[OK  ] TLS: expires 2027-01-15T00:00:00+00:00 (212 day(s) remaining), issuer C=US, O=Demo CA, CN=Demo TLS CA
+
+Diagnosis
+------------------------------------------------------------
+[INFO] Ping could not run on this machine
+       ping is blocked on this system (ICMP not permitted). This says nothing about the target — rely on TCP/HTTP checks.
+       - Do not treat this as an outage; rely on the TCP/HTTP results.
+[OK  ] No problems found in the checks performed
+       DNS, connectivity, and service checks that ran all succeeded. If the user still sees a problem, it is likely application-level, account-specific, or intermittent.
+       - Ask the user to reproduce and note the exact time and error message.
+       - Attach this report to the ticket as evidence of network health.
+
+Overall: INFO (exit code 0)
+[exit code: 0]
+
+==================================================================
+3) JSON export (demo data)
+   Command: python3 -m netdiag example.com --demo --json
+==================================================================
+{
+  "target": "example.com",
+  "generated_at": "2026-12-23T00:36:38+00:00",
+  "dns": {
+    "host": "example.com",
+    "ok": true,
+    "addresses": [
+      "93.184.216.34",
+      "2606:2800:21f:cb07:6820:80da:af6b:8b2c"
+    ],
+    "latency_ms": 18.4,
+    "error": null,
+    "is_ip_literal": false
+  },
+  "ping": {
+    "host": "example.com",
+    "status": "unavailable",
+    "transmitted": null,
+    "received": null,
+    "loss_percent": null,
+    "avg_ms": null,
+    "error": "ping is blocked on this system (ICMP not permitted). This says nothing about the target \u2014 rely on TCP/HTTP checks."
+  },
+  "tcp": [
+    {
+      "host": "example.com",
+      "port": 80,
+      "status": "open",
+      "latency_ms": 24.1,
+      "error": null
+    },
+    {
+      "host": "example.com",
+      "port": 443,
+      "status": "open",
+      "latency_ms": 23.6,
+      "error": null
+    }
+  ],
+  "http": {
+    "url": "https://example.com/",
+    "ok": true,
+    "status": 200,
+    "final_url": "https://example.com/",
+    "redirects": [
+      {
+        "url": "http://example.com/",
+        "status": 301
+      }
+    ],
+    "latency_ms": 112.7,
+    "server": "ECS (demo)",
+    "error": null
+  },
+  "tls": {
+    "host": "example.com",
+    "port": 443,
+    "ok": true,
+    "subject": "CN=example.com",
+    "issuer": "C=US, O=Demo CA, CN=Demo TLS CA",
+    "not_after": "2027-01-15T00:00:00+00:00",
+    "days_remaining": 212,
+    "verification_failed": false,
+    "error": null
+  },
+  "findings": [
+    {
+      "code": "ping-unavailable",
+      "severity": "info",
+      "title": "Ping could not run on this machine",
+      "detail": "ping is blocked on this system (ICMP not permitted). This says nothing about the target \u2014 rely on TCP/HTTP checks.",
+      "next_steps": [
+        "Do not treat this as an outage; rely on the TCP/HTTP results."
+      ]
+    },
+    {
+      "code": "healthy",
+      "severity": "ok",
+      "title": "No problems found in the checks performed",
+      "detail": "DNS, connectivity, and service checks that ran all succeeded. If the user still sees a problem, it is likely application-level, account-specific, or intermittent.",
+      "next_steps": [
+        "Ask the user to reproduce and note the exact time and error message.",
+        "Attach this report to the ticket as evidence of network health."
+      ]
+    }
+  ],
+  "worst_severity": "info",
+  "exit_code": 0
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-troubleshooter"
+version = "1.0.0"
+description = "Single-host DNS / ping / TCP / HTTP / TLS diagnostics with plain-language diagnosis and Markdown/JSON report export (stdlib only)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Moosa Masoom" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+netdiag = "netdiag.cli:main"
+
+[tool.setuptools]
+packages = ["netdiag"]

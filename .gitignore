@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+*.md.bak
+# Generated diagnostic reports may contain internal hostnames — keep them local
+reports/
+*-report.md
+!docs/sample-report.md
